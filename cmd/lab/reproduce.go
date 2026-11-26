@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -27,6 +28,7 @@ func reproduceInventoryReservationLeak() error {
 	stopOrdersService()
 
 	if err := startOrdersServiceWithEnvironment(
+		filepath.Join(activeScenarioArtifactDir, "orders.log"),
 		"FAILURELAB_FAIL_AFTER_INVENTORY_RESERVATION=true",
 	); err != nil {
 		return err
@@ -70,7 +72,9 @@ func reproduceOrderCancellationInventoryLeak() error {
 
 	stopOrdersService()
 
-	if err := startOrdersServiceWithEnvironment(); err != nil {
+	if err := startOrdersServiceWithEnvironment(
+		filepath.Join(activeScenarioArtifactDir, "orders.log"),
+	); err != nil {
 		return err
 	}
 
@@ -146,6 +150,7 @@ func reproduceInventoryReleaseOrderRollback() error {
 	stopOrdersService()
 
 	if err := startOrdersServiceWithEnvironment(
+		filepath.Join(activeScenarioArtifactDir, "orders.log"),
 		"FAILURELAB_FAIL_AFTER_INVENTORY_RELEASE=true",
 	); err != nil {
 		return err
@@ -345,13 +350,14 @@ func stopOrdersService() {
 }
 
 func startOrdersServiceWithEnvironment(
+	logPath string,
 	extraEnvironment ...string,
 ) error {
 	root := projectRoot()
 
 	logFile, err := os.OpenFile(
-		"/tmp/failurelab-orders.log",
-		os.O_CREATE|os.O_WRONLY|os.O_TRUNC,
+		logPath,
+		os.O_CREATE|os.O_WRONLY|os.O_APPEND,
 		0644,
 	)
 	if err != nil {
