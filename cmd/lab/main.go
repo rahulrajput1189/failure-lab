@@ -106,6 +106,16 @@ func main() {
 			os.Exit(1)
 		}
 
+	case "baseline":
+
+		if err := runBaseline(args); err != nil {
+
+			fmt.Printf("✗ %v\n", err)
+
+			os.Exit(1)
+
+		}
+
 	case "traces":
 		if err := runTracesSummary(args); err != nil {
 			fmt.Printf("✗ %v\n", err)
@@ -237,6 +247,7 @@ Commands:
   reproduce <scenario>            Reproduce a failure scenario
   metrics                         Show service metrics summary
   traces                          Show distributed trace summary
+  baseline <record|show> <name>   Record or inspect a baseline
 `)
 }
 
