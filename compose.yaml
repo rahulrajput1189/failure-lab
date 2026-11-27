@@ -63,8 +63,14 @@ services:
   toxiproxy:
     image: ghcr.io/shopify/toxiproxy:2.13.0
     command: ["-host=0.0.0.0"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8474:8474"
+      - "15432:15432"
+      - "16379:16379"
+      - "18082:18082"
+      - "18083:18083"
 volumes:
   postgres_data:
   redis_data:
