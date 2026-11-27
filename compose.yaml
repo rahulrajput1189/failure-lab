@@ -59,6 +59,12 @@ services:
     depends_on:
       - jaeger
 
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.13.0
+    command: ["-host=0.0.0.0"]
+    ports:
+      - "8474:8474"
 volumes:
   postgres_data:
   redis_data:
