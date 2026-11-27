@@ -38,6 +38,30 @@ def build_latency_toxics(target, latency_ms, jitter_ms=0):
     ]
 
 
+
+def build_timeout_toxics(target, timeout_ms):
+    if target not in CONFIG["targets"]:
+        raise ValueError("Unknown dependency: " + target)
+    if not isinstance(timeout_ms, int) or isinstance(timeout_ms, bool) or timeout_ms <= 0:
+        raise ValueError("Timeout must be a positive integer in milliseconds.")
+
+    return [
+        {
+            "name": "timeout_downstream",
+            "type": "timeout",
+            "stream": "downstream",
+            "toxicity": 1.0,
+            "attributes": {"timeout": timeout_ms}
+        },
+        {
+            "name": "timeout_upstream",
+            "type": "timeout",
+            "stream": "upstream",
+            "toxicity": 1.0,
+            "attributes": {"timeout": timeout_ms}
+        }
+    ]
+
 def request(method, path, body=None):
     data = None if body is None else json.dumps(body).encode()
     req = urllib.request.Request(
@@ -67,6 +91,12 @@ def remove_latency(target):
     for name in ("latency_downstream", "latency_upstream"):
         request("DELETE", base + "/" + name)
 
+
+
+def remove_timeout(target):
+    base = proxy_path(target) + "/toxics"
+    for name in ("timeout_downstream", "timeout_upstream"):
+        request("DELETE", base + "/" + name)
 
 def show_list():
     print("DEPENDENCY TARGETS")
@@ -137,6 +167,34 @@ def main():
             remove_latency(name)
             print("Removed latency from " + name)
 
+    elif command == "timeout":
+        if len(args) != 3:
+            raise ValueError("Usage: timeout DEPENDENCY MILLISECONDS")
+
+        target = args[1]
+        timeout_ms = int(args[2])
+        toxics = build_timeout_toxics(target, timeout_ms)
+        base = proxy_path(target) + "/toxics"
+
+        # Replace existing timeout toxics without touching latency toxics.
+        remove_timeout(target)
+
+        for toxic in toxics:
+            request("POST", base, toxic)
+
+        print(f"Applied {timeout_ms}ms timeout to both directions of {target}.")
+
+    elif command == "clear-timeout":
+        if len(args) > 2:
+            raise ValueError("Usage: clear-timeout [DEPENDENCY|all]")
+
+        target = args[1] if len(args) == 2 else "all"
+        targets = list(CONFIG["targets"]) if target == "all" else [target]
+
+        for name in targets:
+            remove_timeout(name)
+            print("Removed timeout from " + name)
+
     elif command == "toxics":
         if len(args) != 2:
             raise ValueError("Usage: toxics DEPENDENCY")
@@ -146,7 +204,7 @@ def main():
 
     else:
         raise ValueError(
-            "Commands: list, show, setup, latency, clear-latency, toxics"
+            "Commands: list, show, setup, latency, clear-latency, timeout, clear-timeout, toxics"
         )
 
 
