@@ -62,6 +62,30 @@ def build_timeout_toxics(target, timeout_ms):
         }
     ]
 
+
+def build_connection_failure_toxics(target, reset_delay_ms=0):
+    if target not in CONFIG["targets"]:
+        raise ValueError("Unknown dependency: " + target)
+    if not isinstance(reset_delay_ms, int) or isinstance(reset_delay_ms, bool) or reset_delay_ms < 0:
+        raise ValueError("Reset delay must be a non-negative integer in milliseconds.")
+
+    return [
+        {
+            "name": "connection_failure_downstream",
+            "type": "reset_peer",
+            "stream": "downstream",
+            "toxicity": 1.0,
+            "attributes": {"timeout": reset_delay_ms}
+        },
+        {
+            "name": "connection_failure_upstream",
+            "type": "reset_peer",
+            "stream": "upstream",
+            "toxicity": 1.0,
+            "attributes": {"timeout": reset_delay_ms}
+        }
+    ]
+
 def request(method, path, body=None):
     data = None if body is None else json.dumps(body).encode()
     req = urllib.request.Request(
@@ -96,6 +120,12 @@ def remove_latency(target):
 def remove_timeout(target):
     base = proxy_path(target) + "/toxics"
     for name in ("timeout_downstream", "timeout_upstream"):
+        request("DELETE", base + "/" + name)
+
+
+def remove_connection_failure(target):
+    base = proxy_path(target) + "/toxics"
+    for name in ("connection_failure_downstream", "connection_failure_upstream"):
         request("DELETE", base + "/" + name)
 
 def show_list():
@@ -195,6 +225,37 @@ def main():
             remove_timeout(name)
             print("Removed timeout from " + name)
 
+    elif command == "connection-failure":
+        if len(args) not in (2, 3):
+            raise ValueError("Usage: connection-failure DEPENDENCY [RESET_DELAY_MS]")
+
+        target = args[1]
+        reset_delay_ms = int(args[2]) if len(args) == 3 else 0
+        toxics = build_connection_failure_toxics(target, reset_delay_ms)
+        base = proxy_path(target) + "/toxics"
+
+        # Replace only existing connection-failure toxics.
+        remove_connection_failure(target)
+
+        for toxic in toxics:
+            request("POST", base, toxic)
+
+        print(
+            f"Applied TCP connection resets to both directions of {target} "
+            f"(delay: {reset_delay_ms}ms)."
+        )
+
+    elif command == "clear-connection-failure":
+        if len(args) > 2:
+            raise ValueError("Usage: clear-connection-failure [DEPENDENCY|all]")
+
+        target = args[1] if len(args) == 2 else "all"
+        targets = list(CONFIG["targets"]) if target == "all" else [target]
+
+        for name in targets:
+            remove_connection_failure(name)
+            print("Removed connection failure from " + name)
+
     elif command == "toxics":
         if len(args) != 2:
             raise ValueError("Usage: toxics DEPENDENCY")
@@ -204,7 +265,7 @@ def main():
 
     else:
         raise ValueError(
-            "Commands: list, show, setup, latency, clear-latency, timeout, clear-timeout, toxics"
+            "Commands: list, show, setup, latency, clear-latency, timeout, clear-timeout, connection-failure, clear-connection-failure, toxics"
         )
 
 

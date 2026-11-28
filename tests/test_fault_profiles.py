@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.fault_profiles import build_latency_toxics, build_timeout_toxics
+from scripts.fault_profiles import build_latency_toxics, build_timeout_toxics, build_connection_failure_toxics
 
 
 class LatencyToxicTests(unittest.TestCase):
@@ -70,6 +70,40 @@ class TimeoutToxicTests(unittest.TestCase):
     def test_rejects_boolean_timeout(self):
         with self.assertRaises(ValueError):
             build_timeout_toxics("redis", True)
+
+
+class ConnectionFailureToxicTests(unittest.TestCase):
+    def test_builds_both_directions(self):
+        toxics = build_connection_failure_toxics("inventory")
+        self.assertEqual(len(toxics), 2)
+        self.assertEqual(
+            {toxic["stream"] for toxic in toxics},
+            {"upstream", "downstream"}
+        )
+        for toxic in toxics:
+            self.assertEqual(toxic["type"], "reset_peer")
+            self.assertEqual(toxic["attributes"]["timeout"], 0)
+            self.assertEqual(toxic["toxicity"], 1.0)
+
+    def test_supports_delayed_reset(self):
+        toxics = build_connection_failure_toxics("postgres", 250)
+        self.assertTrue(all(t["attributes"]["timeout"] == 250 for t in toxics))
+
+    def test_rejects_unknown_dependency(self):
+        with self.assertRaises(ValueError):
+            build_connection_failure_toxics("unknown")
+
+    def test_rejects_negative_delay(self):
+        with self.assertRaises(ValueError):
+            build_connection_failure_toxics("redis", -1)
+
+    def test_rejects_non_integer_delay(self):
+        with self.assertRaises(ValueError):
+            build_connection_failure_toxics("redis", 1.5)
+
+    def test_rejects_boolean_delay(self):
+        with self.assertRaises(ValueError):
+            build_connection_failure_toxics("redis", True)
 
 
 if __name__ == "__main__":
