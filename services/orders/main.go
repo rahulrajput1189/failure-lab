@@ -265,8 +265,13 @@ func main() {
 		Transport: otelhttp.NewTransport(http.DefaultTransport),
 	}
 
+	inventoryURL := os.Getenv("INVENTORY_URL")
+	if inventoryURL == "" {
+		inventoryURL = "http://localhost:8082"
+	}
+
 	inventoryClient := NewInventoryClient(
-		"http://localhost:8082",
+		inventoryURL,
 		httpClient,
 	)
 
