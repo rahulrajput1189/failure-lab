@@ -25,6 +25,12 @@ func main() {
 			os.Exit(1)
 		}
 
+	case "break":
+		if err := runBreak(args); err != nil {
+			fmt.Fprintf(os.Stderr, "break failed: %v\n", err)
+			os.Exit(1)
+		}
+
 	case "up":
 		run("docker", "compose", "-f", composeFile(), "up", "-d")
 
@@ -237,6 +243,7 @@ Usage:
   lab <command>
 
 Commands:
+  break <config-file>             Apply and verify a saved fault configuration
   up                              Start local infrastructure
   down                            Stop local infrastructure
   status                          Show container status
