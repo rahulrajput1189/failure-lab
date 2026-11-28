@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "target": "inventory",
+  "fault": "latency",
+  "parameters": {
+    "latency_ms": 250,
+    "jitter_ms": 0
+  }
+}
