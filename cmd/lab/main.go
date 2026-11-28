@@ -31,6 +31,12 @@ func main() {
 			os.Exit(1)
 		}
 
+	case "heal":
+		if err := runHeal(args); err != nil {
+			fmt.Fprintf(os.Stderr, "heal failed: %v\n", err)
+			os.Exit(1)
+		}
+
 	case "up":
 		run("docker", "compose", "-f", composeFile(), "up", "-d")
 
@@ -244,6 +250,7 @@ Usage:
 
 Commands:
   break <config-file>             Apply and verify a saved fault configuration
+  heal <config-file>              Clear and verify a saved fault configuration
   up                              Start local infrastructure
   down                            Stop local infrastructure
   status                          Show container status
