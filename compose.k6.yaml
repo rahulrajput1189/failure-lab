@@ -1,0 +1,6 @@
+services:
+  k6:
+    image: grafana/k6:0.54.0
+    working_dir: /work
+    volumes:
+      - .:/work:ro
