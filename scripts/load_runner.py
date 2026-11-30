@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 from load_artifacts import LoadArtifacts
+from system_metrics import capture_system_metrics
 import uuid
 from pathlib import Path
 
@@ -68,16 +69,17 @@ FROM u CROSS JOIN p;
     try:
         with artifacts.directory() as tmp:
             summary = Path(tmp) / "summary.json"
-            result = artifacts.run_process([
-                "docker", "compose", "-p", "failure-lab-k6",
-                "-f", str(ROOT / "compose.k6.yaml"),
-                "run", "--rm", "--no-deps",
-                "-v", f"{tmp}:/results", *env,
-                "k6", "run", "--quiet",
-                "--summary-trend-stats=avg,min,med,max,p(90),p(95),p(99)",
-                "--summary-export=/results/summary.json",
-                f"/work/load/profiles/{name}.js",
-            ], cwd=ROOT)
+            with capture_system_metrics(artifacts):
+                result = artifacts.run_process([
+                    "docker", "compose", "-p", "failure-lab-k6",
+                    "-f", str(ROOT / "compose.k6.yaml"),
+                    "run", "--rm", "--no-deps",
+                    "-v", f"{tmp}:/results", *env,
+                    "k6", "run", "--quiet",
+                    "--summary-trend-stats=avg,min,med,max,p(90),p(95),p(99)",
+                    "--summary-export=/results/summary.json",
+                    f"/work/load/profiles/{name}.js",
+                ], cwd=ROOT)
 
             artifacts.capture_summary()
 
