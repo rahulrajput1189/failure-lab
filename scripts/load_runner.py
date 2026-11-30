@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 from load_artifacts import LoadArtifacts
+from experiment import Experiment, finish_safely
 from system_metrics import capture_system_metrics
 from load_diagnostics import capture_diagnostics
 import uuid
@@ -152,13 +153,17 @@ def main():
         raise RuntimeError(f"unknown profile: {name}")
 
     artifacts = LoadArtifacts(ROOT, name)
+    experiment = None
     try:
+        experiment = Experiment(artifacts, name, PROFILES[name])
         execute(name, artifacts)
     except BaseException as exc:
         artifacts.finish("failed", str(exc))
         raise
     else:
         artifacts.finish("passed")
+    finally:
+        finish_safely(experiment)
 
 if __name__ == "__main__":
     try:
