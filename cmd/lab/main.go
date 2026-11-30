@@ -19,6 +19,12 @@ func main() {
 
 	switch command {
 
+	case "load":
+		if err := runLoad(args); err != nil {
+			fmt.Fprintf(os.Stderr, "load failed: %v\n", err)
+			os.Exit(1)
+		}
+
 	case "run":
 		if err := runScenarioWithOptions(args); err != nil {
 			fmt.Printf("✗ %v\n", err)
@@ -249,6 +255,7 @@ Usage:
   lab <command>
 
 Commands:
+  load list|run <profile>         List or run k6 load profiles
   break <config-file>             Apply and verify a saved fault configuration
   heal <config-file>              Clear and verify a saved fault configuration
   up                              Start local infrastructure
