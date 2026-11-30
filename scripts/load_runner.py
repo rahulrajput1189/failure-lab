@@ -2,7 +2,7 @@
 import json
 import subprocess
 import sys
-import tempfile
+from load_artifacts import LoadArtifacts
 import uuid
 from pathlib import Path
 
@@ -32,12 +32,13 @@ def metric_count(metrics, name):
         raise RuntimeError(f"invalid {name} count: {value}")
     return int(value)
 
-def execute(name):
+def execute(name, artifacts):
     if name not in PROFILES:
         raise RuntimeError(f"unknown profile: {name}")
     if not (ROOT / "load" / "profiles" / f"{name}.js").is_file():
         raise RuntimeError(f"profile file missing: {name}")
 
+    artifacts.update_metadata(profile=name)
     config = PROFILES[name]
     uid = pid = None
     env = []
@@ -60,19 +61,25 @@ FROM u CROSS JOIN p;
         print(f"Fixture: user={uid}, product={pid}, initial_stock={stock}",
               flush=True)
         env = ["-e", f"USER_ID={uid}", "-e", f"PRODUCT_ID={pid}"]
+        artifacts.update_metadata(
+            user_id=uid, product_id=pid, initial_stock=stock
+        )
 
     try:
-        with tempfile.TemporaryDirectory() as tmp:
+        with artifacts.directory() as tmp:
             summary = Path(tmp) / "summary.json"
-            result = subprocess.run([
+            result = artifacts.run_process([
                 "docker", "compose", "-p", "failure-lab-k6",
                 "-f", str(ROOT / "compose.k6.yaml"),
                 "run", "--rm", "--no-deps",
                 "-v", f"{tmp}:/results", *env,
                 "k6", "run", "--quiet",
+                "--summary-trend-stats=avg,min,med,max,p(90),p(95),p(99)",
                 "--summary-export=/results/summary.json",
                 f"/work/load/profiles/{name}.js",
             ], cwd=ROOT)
+
+            artifacts.capture_summary()
 
             if config:
                 state = json.loads(sql(f"""
@@ -85,6 +92,14 @@ SELECT json_build_object(
                 remaining = int(state["stock"])
                 print(f"Database: orders={orders}, remaining_stock={remaining}",
                       flush=True)
+
+            if config:
+                artifacts.write("verification.json", {
+                    "orders": orders,
+                    "remaining_stock": remaining,
+                    "stock_consumed": stock - remaining,
+                    "status": "observed",
+                })
 
             if result.returncode:
                 raise RuntimeError(f"k6 exited {result.returncode}")
@@ -107,6 +122,18 @@ SELECT json_build_object(
                         and stock - remaining == iterations):
                     raise RuntimeError("order/stock invariant failed")
 
+        artifacts.write("verification.json", {
+            "status": "passed",
+            "iterations": iterations,
+            "requests": requests,
+            "database_checked": bool(config),
+            **({
+                "orders": orders,
+                "initial_stock": stock,
+                "remaining_stock": remaining,
+                "stock_consumed": stock - remaining,
+            } if config else {}),
+        })
         print(f"PASS: load profile {name}", flush=True)
     except BaseException:
         if uid is not None:
@@ -117,7 +144,18 @@ SELECT json_build_object(
 def main():
     if len(sys.argv) != 2:
         raise RuntimeError("usage: load_runner.py <profile>")
-    execute(sys.argv[1])
+    name = sys.argv[1]
+    if name not in PROFILES:
+        raise RuntimeError(f"unknown profile: {name}")
+
+    artifacts = LoadArtifacts(ROOT, name)
+    try:
+        execute(name, artifacts)
+    except BaseException as exc:
+        artifacts.finish("failed", str(exc))
+        raise
+    else:
+        artifacts.finish("passed")
 
 if __name__ == "__main__":
     try:
