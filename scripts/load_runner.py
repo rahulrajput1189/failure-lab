@@ -4,6 +4,7 @@ import subprocess
 import sys
 from load_artifacts import LoadArtifacts
 from system_metrics import capture_system_metrics
+from load_diagnostics import capture_diagnostics
 import uuid
 from pathlib import Path
 
@@ -69,7 +70,7 @@ FROM u CROSS JOIN p;
     try:
         with artifacts.directory() as tmp:
             summary = Path(tmp) / "summary.json"
-            with capture_system_metrics(artifacts):
+            with capture_diagnostics(artifacts), capture_system_metrics(artifacts):
                 result = artifacts.run_process([
                     "docker", "compose", "-p", "failure-lab-k6",
                     "-f", str(ROOT / "compose.k6.yaml"),
