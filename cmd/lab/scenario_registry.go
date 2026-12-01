@@ -194,7 +194,9 @@ func getRegisteredScenario(id string) (RegisteredScenario, error) {
 	}
 
 	for _, scenario := range registered {
-		if scenario.Manifest.ID == id {
+		if scenario.Manifest.ID == id ||
+			(len(id) == 3 &&
+				strings.HasPrefix(scenario.Manifest.ID, id+"-")) {
 			return scenario, nil
 		}
 	}

@@ -1,0 +1,8 @@
+schemaVersion: 1
+id: 002-fundamentals-unbounded-resource-consumption
+name: "Oversized request body handling"
+description: "Oversized request body handling"
+tags:
+  - fundamentals
+  - api
+  - resilience

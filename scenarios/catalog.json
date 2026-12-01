@@ -1,0 +1,802 @@
+[
+  {
+    "number": "001",
+    "level": 1,
+    "category": "fundamentals",
+    "id": "001-fundamentals-malformed-input-crash",
+    "name": "Malformed input crash",
+    "status": "planned"
+  },
+  {
+    "number": "002",
+    "level": 1,
+    "category": "fundamentals",
+    "id": "002-fundamentals-unbounded-resource-consumption",
+    "name": "Unbounded resource consumption",
+    "status": "planned"
+  },
+  {
+    "number": "003",
+    "level": 1,
+    "category": "fundamentals",
+    "id": "003-fundamentals-state-loss-on-restart",
+    "name": "State loss on restart",
+    "status": "planned"
+  },
+  {
+    "number": "004",
+    "level": 1,
+    "category": "fundamentals",
+    "id": "004-fundamentals-concurrency-race-condition",
+    "name": "Concurrency race condition",
+    "status": "planned"
+  },
+  {
+    "number": "005",
+    "level": 1,
+    "category": "fundamentals",
+    "id": "005-fundamentals-duplicate-side-effects",
+    "name": "Duplicate side effects",
+    "status": "planned"
+  },
+  {
+    "number": "006",
+    "level": 1,
+    "category": "fundamentals",
+    "id": "006-fundamentals-unbounded-request-duration",
+    "name": "Unbounded request duration",
+    "status": "planned"
+  },
+  {
+    "number": "007",
+    "level": 1,
+    "category": "fundamentals",
+    "id": "007-fundamentals-dependency-failure-crash",
+    "name": "Dependency failure crash",
+    "status": "planned"
+  },
+  {
+    "number": "008",
+    "level": 1,
+    "category": "fundamentals",
+    "id": "008-fundamentals-non-actionable-errors",
+    "name": "Non actionable errors",
+    "status": "planned"
+  },
+  {
+    "number": "009",
+    "level": 1,
+    "category": "fundamentals",
+    "id": "009-fundamentals-unreproducible-failures",
+    "name": "Unreproducible failures",
+    "status": "planned"
+  },
+  {
+    "number": "010",
+    "level": 1,
+    "category": "fundamentals",
+    "id": "010-fundamentals-broken-deployment",
+    "name": "Broken deployment",
+    "status": "planned"
+  },
+  {
+    "number": "011",
+    "level": 2,
+    "category": "database",
+    "id": "011-database-dataset-growth-slowdown",
+    "name": "Dataset growth slowdown",
+    "status": "planned"
+  },
+  {
+    "number": "012",
+    "level": 2,
+    "category": "database",
+    "id": "012-database-query-cpu-saturation",
+    "name": "Query cpu saturation",
+    "status": "planned"
+  },
+  {
+    "number": "013",
+    "level": 2,
+    "category": "database",
+    "id": "013-database-n-plus-one-queries",
+    "name": "N plus one queries",
+    "status": "planned"
+  },
+  {
+    "number": "014",
+    "level": 2,
+    "category": "database",
+    "id": "014-database-missing-index",
+    "name": "Missing index",
+    "status": "planned"
+  },
+  {
+    "number": "015",
+    "level": 2,
+    "category": "database",
+    "id": "015-database-index-overhead",
+    "name": "Index overhead",
+    "status": "planned"
+  },
+  {
+    "number": "016",
+    "level": 2,
+    "category": "database",
+    "id": "016-database-concurrent-record-modification",
+    "name": "Concurrent record modification",
+    "status": "planned"
+  },
+  {
+    "number": "017",
+    "level": 2,
+    "category": "database",
+    "id": "017-database-overly-broad-transactions",
+    "name": "Overly broad transactions",
+    "status": "planned"
+  },
+  {
+    "number": "018",
+    "level": 2,
+    "category": "database",
+    "id": "018-database-deadlock",
+    "name": "Deadlock",
+    "status": "planned"
+  },
+  {
+    "number": "019",
+    "level": 2,
+    "category": "database",
+    "id": "019-database-schema-migration-downtime",
+    "name": "Schema migration downtime",
+    "status": "planned"
+  },
+  {
+    "number": "020",
+    "level": 2,
+    "category": "database",
+    "id": "020-database-version-incompatibility",
+    "name": "Version incompatibility",
+    "status": "planned"
+  },
+  {
+    "number": "021",
+    "level": 3,
+    "category": "api",
+    "id": "021-api-unpredictable-client-retries",
+    "name": "Unpredictable client retries",
+    "status": "planned"
+  },
+  {
+    "number": "022",
+    "level": 3,
+    "category": "api",
+    "id": "022-api-request-overload",
+    "name": "Request overload",
+    "status": "planned"
+  },
+  {
+    "number": "023",
+    "level": 3,
+    "category": "api",
+    "id": "023-api-expensive-endpoint-starvation",
+    "name": "Expensive endpoint starvation",
+    "status": "planned"
+  },
+  {
+    "number": "024",
+    "level": 3,
+    "category": "api",
+    "id": "024-api-large-response-memory-consumption",
+    "name": "Large response memory consumption",
+    "status": "planned"
+  },
+  {
+    "number": "025",
+    "level": 3,
+    "category": "api",
+    "id": "025-api-large-dataset-retrieval",
+    "name": "Large dataset retrieval",
+    "status": "planned"
+  },
+  {
+    "number": "026",
+    "level": 3,
+    "category": "api",
+    "id": "026-api-breaking-api-change",
+    "name": "Breaking api change",
+    "status": "planned"
+  },
+  {
+    "number": "027",
+    "level": 3,
+    "category": "api",
+    "id": "027-api-ambiguous-api-behavior",
+    "name": "Ambiguous api behavior",
+    "status": "planned"
+  },
+  {
+    "number": "028",
+    "level": 3,
+    "category": "api",
+    "id": "028-api-partial-failure-inconsistency",
+    "name": "Partial failure inconsistency",
+    "status": "planned"
+  },
+  {
+    "number": "029",
+    "level": 3,
+    "category": "api",
+    "id": "029-api-slow-client-resource-exhaustion",
+    "name": "Slow client resource exhaustion",
+    "status": "planned"
+  },
+  {
+    "number": "030",
+    "level": 3,
+    "category": "api",
+    "id": "030-api-request-backpressure",
+    "name": "Request backpressure",
+    "status": "planned"
+  },
+  {
+    "number": "031",
+    "level": 4,
+    "category": "cache",
+    "id": "031-cache-repeated-database-reads",
+    "name": "Repeated database reads",
+    "status": "planned"
+  },
+  {
+    "number": "032",
+    "level": 4,
+    "category": "cache",
+    "id": "032-cache-stale-data",
+    "name": "Stale data",
+    "status": "planned"
+  },
+  {
+    "number": "033",
+    "level": 4,
+    "category": "cache",
+    "id": "033-cache-incorrect-invalidation",
+    "name": "Incorrect invalidation",
+    "status": "planned"
+  },
+  {
+    "number": "034",
+    "level": 4,
+    "category": "cache",
+    "id": "034-cache-cache-dependency-failure",
+    "name": "Cache dependency failure",
+    "status": "planned"
+  },
+  {
+    "number": "035",
+    "level": 4,
+    "category": "cache",
+    "id": "035-cache-stampede",
+    "name": "Stampede",
+    "status": "planned"
+  },
+  {
+    "number": "036",
+    "level": 4,
+    "category": "cache",
+    "id": "036-cache-hot-key-overload",
+    "name": "Hot key overload",
+    "status": "planned"
+  },
+  {
+    "number": "037",
+    "level": 4,
+    "category": "cache",
+    "id": "037-cache-memory-exhaustion",
+    "name": "Memory exhaustion",
+    "status": "planned"
+  },
+  {
+    "number": "038",
+    "level": 4,
+    "category": "cache",
+    "id": "038-cache-recomputation-cost",
+    "name": "Recomputation cost",
+    "status": "planned"
+  },
+  {
+    "number": "039",
+    "level": 4,
+    "category": "cache",
+    "id": "039-cache-missing-observability",
+    "name": "Missing observability",
+    "status": "planned"
+  },
+  {
+    "number": "040",
+    "level": 4,
+    "category": "cache",
+    "id": "040-cache-cross-instance-inconsistency",
+    "name": "Cross instance inconsistency",
+    "status": "planned"
+  },
+  {
+    "number": "041",
+    "level": 5,
+    "category": "queue",
+    "id": "041-queue-blocking-slow-task",
+    "name": "Blocking slow task",
+    "status": "planned"
+  },
+  {
+    "number": "042",
+    "level": 5,
+    "category": "queue",
+    "id": "042-queue-producer-consumer-imbalance",
+    "name": "Producer consumer imbalance",
+    "status": "planned"
+  },
+  {
+    "number": "043",
+    "level": 5,
+    "category": "queue",
+    "id": "043-queue-unbounded-growth",
+    "name": "Unbounded growth",
+    "status": "planned"
+  },
+  {
+    "number": "044",
+    "level": 5,
+    "category": "queue",
+    "id": "044-queue-worker-crash",
+    "name": "Worker crash",
+    "status": "planned"
+  },
+  {
+    "number": "045",
+    "level": 5,
+    "category": "queue",
+    "id": "045-queue-duplicate-message-processing",
+    "name": "Duplicate message processing",
+    "status": "planned"
+  },
+  {
+    "number": "046",
+    "level": 5,
+    "category": "queue",
+    "id": "046-queue-poison-message",
+    "name": "Poison message",
+    "status": "planned"
+  },
+  {
+    "number": "047",
+    "level": 5,
+    "category": "queue",
+    "id": "047-queue-message-ordering",
+    "name": "Message ordering",
+    "status": "planned"
+  },
+  {
+    "number": "048",
+    "level": 5,
+    "category": "queue",
+    "id": "048-queue-recovery-traffic-spike",
+    "name": "Recovery traffic spike",
+    "status": "planned"
+  },
+  {
+    "number": "049",
+    "level": 5,
+    "category": "queue",
+    "id": "049-queue-stuck-job-visibility",
+    "name": "Stuck job visibility",
+    "status": "planned"
+  },
+  {
+    "number": "050",
+    "level": 5,
+    "category": "queue",
+    "id": "050-queue-unsafe-worker-deployment",
+    "name": "Unsafe worker deployment",
+    "status": "planned"
+  },
+  {
+    "number": "051",
+    "level": 6,
+    "category": "distributed",
+    "id": "051-distributed-slow-downstream-service",
+    "name": "Slow downstream service",
+    "status": "planned"
+  },
+  {
+    "number": "052",
+    "level": 6,
+    "category": "distributed",
+    "id": "052-distributed-intermittent-dependency-failure",
+    "name": "Intermittent dependency failure",
+    "status": "planned"
+  },
+  {
+    "number": "053",
+    "level": 6,
+    "category": "distributed",
+    "id": "053-distributed-retry-amplification",
+    "name": "Retry amplification",
+    "status": "planned"
+  },
+  {
+    "number": "054",
+    "level": 6,
+    "category": "distributed",
+    "id": "054-distributed-cascading-failure",
+    "name": "Cascading failure",
+    "status": "planned"
+  },
+  {
+    "number": "055",
+    "level": 6,
+    "category": "distributed",
+    "id": "055-distributed-missing-circuit-breaker",
+    "name": "Missing circuit breaker",
+    "status": "planned"
+  },
+  {
+    "number": "056",
+    "level": 6,
+    "category": "distributed",
+    "id": "056-distributed-partial-network-failure",
+    "name": "Partial network failure",
+    "status": "planned"
+  },
+  {
+    "number": "057",
+    "level": 6,
+    "category": "distributed",
+    "id": "057-distributed-clock-skew",
+    "name": "Clock skew",
+    "status": "planned"
+  },
+  {
+    "number": "058",
+    "level": 6,
+    "category": "distributed",
+    "id": "058-distributed-late-events",
+    "name": "Late events",
+    "status": "planned"
+  },
+  {
+    "number": "059",
+    "level": 6,
+    "category": "distributed",
+    "id": "059-distributed-out-of-order-events",
+    "name": "Out of order events",
+    "status": "planned"
+  },
+  {
+    "number": "060",
+    "level": 6,
+    "category": "distributed",
+    "id": "060-distributed-network-partition",
+    "name": "Network partition",
+    "status": "planned"
+  },
+  {
+    "number": "061",
+    "level": 7,
+    "category": "scale",
+    "id": "061-scale-single-server-capacity",
+    "name": "Single server capacity",
+    "status": "planned"
+  },
+  {
+    "number": "062",
+    "level": 7,
+    "category": "scale",
+    "id": "062-scale-inconsistent-instance-state",
+    "name": "Inconsistent instance state",
+    "status": "planned"
+  },
+  {
+    "number": "063",
+    "level": 7,
+    "category": "scale",
+    "id": "063-scale-uneven-traffic-distribution",
+    "name": "Uneven traffic distribution",
+    "status": "planned"
+  },
+  {
+    "number": "064",
+    "level": 7,
+    "category": "scale",
+    "id": "064-scale-database-bottleneck",
+    "name": "Database bottleneck",
+    "status": "planned"
+  },
+  {
+    "number": "065",
+    "level": 7,
+    "category": "scale",
+    "id": "065-scale-read-heavy-workload",
+    "name": "Read heavy workload",
+    "status": "planned"
+  },
+  {
+    "number": "066",
+    "level": 7,
+    "category": "scale",
+    "id": "066-scale-noisy-tenant",
+    "name": "Noisy tenant",
+    "status": "planned"
+  },
+  {
+    "number": "067",
+    "level": 7,
+    "category": "scale",
+    "id": "067-scale-unexpected-traffic-spike",
+    "name": "Unexpected traffic spike",
+    "status": "planned"
+  },
+  {
+    "number": "068",
+    "level": 7,
+    "category": "scale",
+    "id": "068-scale-cold-start-latency",
+    "name": "Cold start latency",
+    "status": "planned"
+  },
+  {
+    "number": "069",
+    "level": 7,
+    "category": "scale",
+    "id": "069-scale-storage-growth",
+    "name": "Storage growth",
+    "status": "planned"
+  },
+  {
+    "number": "070",
+    "level": 7,
+    "category": "scale",
+    "id": "070-scale-component-bottleneck",
+    "name": "Component bottleneck",
+    "status": "planned"
+  },
+  {
+    "number": "071",
+    "level": 8,
+    "category": "security",
+    "id": "071-security-cross-user-data-access",
+    "name": "Cross user data access",
+    "status": "planned"
+  },
+  {
+    "number": "072",
+    "level": 8,
+    "category": "security",
+    "id": "072-security-unauthorized-privileged-action",
+    "name": "Unauthorized privileged action",
+    "status": "planned"
+  },
+  {
+    "number": "073",
+    "level": 8,
+    "category": "security",
+    "id": "073-security-secret-leakage-in-logs",
+    "name": "Secret leakage in logs",
+    "status": "planned"
+  },
+  {
+    "number": "074",
+    "level": 8,
+    "category": "security",
+    "id": "074-security-authentication-brute-force",
+    "name": "Authentication brute force",
+    "status": "planned"
+  },
+  {
+    "number": "075",
+    "level": 8,
+    "category": "security",
+    "id": "075-security-malicious-input",
+    "name": "Malicious input",
+    "status": "planned"
+  },
+  {
+    "number": "076",
+    "level": 8,
+    "category": "security",
+    "id": "076-security-overprivileged-credentials",
+    "name": "Overprivileged credentials",
+    "status": "planned"
+  },
+  {
+    "number": "077",
+    "level": 8,
+    "category": "security",
+    "id": "077-security-dependency-compromise",
+    "name": "Dependency compromise",
+    "status": "planned"
+  },
+  {
+    "number": "078",
+    "level": 8,
+    "category": "security",
+    "id": "078-security-excessive-data-retention",
+    "name": "Excessive data retention",
+    "status": "planned"
+  },
+  {
+    "number": "079",
+    "level": 8,
+    "category": "security",
+    "id": "079-security-undetectable-security-incident",
+    "name": "Undetectable security incident",
+    "status": "planned"
+  },
+  {
+    "number": "080",
+    "level": 8,
+    "category": "security",
+    "id": "080-security-unrestricted-service-access",
+    "name": "Unrestricted service access",
+    "status": "planned"
+  },
+  {
+    "number": "081",
+    "level": 9,
+    "category": "production",
+    "id": "081-production-unknown-system-health",
+    "name": "Unknown system health",
+    "status": "planned"
+  },
+  {
+    "number": "082",
+    "level": 9,
+    "category": "production",
+    "id": "082-production-unknown-latency-distribution",
+    "name": "Unknown latency distribution",
+    "status": "planned"
+  },
+  {
+    "number": "083",
+    "level": 9,
+    "category": "production",
+    "id": "083-production-untracked-errors",
+    "name": "Untracked errors",
+    "status": "planned"
+  },
+  {
+    "number": "084",
+    "level": 9,
+    "category": "production",
+    "id": "084-production-missing-request-tracing",
+    "name": "Missing request tracing",
+    "status": "planned"
+  },
+  {
+    "number": "085",
+    "level": 9,
+    "category": "production",
+    "id": "085-production-unsafe-deployment",
+    "name": "Unsafe deployment",
+    "status": "planned"
+  },
+  {
+    "number": "086",
+    "level": 9,
+    "category": "production",
+    "id": "086-production-unsafe-rollback",
+    "name": "Unsafe rollback",
+    "status": "planned"
+  },
+  {
+    "number": "087",
+    "level": 9,
+    "category": "production",
+    "id": "087-production-permanent-data-loss",
+    "name": "Permanent data loss",
+    "status": "planned"
+  },
+  {
+    "number": "088",
+    "level": 9,
+    "category": "production",
+    "id": "088-production-unknown-capacity-limits",
+    "name": "Unknown capacity limits",
+    "status": "planned"
+  },
+  {
+    "number": "089",
+    "level": 9,
+    "category": "production",
+    "id": "089-production-undetected-performance-regression",
+    "name": "Undetected performance regression",
+    "status": "planned"
+  },
+  {
+    "number": "090",
+    "level": 9,
+    "category": "production",
+    "id": "090-production-single-person-incident-response",
+    "name": "Single person incident response",
+    "status": "planned"
+  },
+  {
+    "number": "091",
+    "level": 10,
+    "category": "judgment",
+    "id": "091-judgment-unnecessary-complexity",
+    "name": "Unnecessary complexity",
+    "status": "planned"
+  },
+  {
+    "number": "092",
+    "level": 10,
+    "category": "judgment",
+    "id": "092-judgment-optimization-without-measurement",
+    "name": "Optimization without measurement",
+    "status": "planned"
+  },
+  {
+    "number": "093",
+    "level": 10,
+    "category": "judgment",
+    "id": "093-judgment-unexplained-tradeoffs",
+    "name": "Unexplained tradeoffs",
+    "status": "planned"
+  },
+  {
+    "number": "094",
+    "level": 10,
+    "category": "judgment",
+    "id": "094-judgment-unsafe-simplification",
+    "name": "Unsafe simplification",
+    "status": "planned"
+  },
+  {
+    "number": "095",
+    "level": 10,
+    "category": "judgment",
+    "id": "095-judgment-technical-product-problem-confusion",
+    "name": "Technical product problem confusion",
+    "status": "planned"
+  },
+  {
+    "number": "096",
+    "level": 10,
+    "category": "judgment",
+    "id": "096-judgment-unpredictable-failure",
+    "name": "Unpredictable failure",
+    "status": "planned"
+  },
+  {
+    "number": "097",
+    "level": 10,
+    "category": "judgment",
+    "id": "097-judgment-inability-to-operate-system",
+    "name": "Inability to operate system",
+    "status": "planned"
+  },
+  {
+    "number": "098",
+    "level": 10,
+    "category": "judgment",
+    "id": "098-judgment-unsafe-system-change",
+    "name": "Unsafe system change",
+    "status": "planned"
+  },
+  {
+    "number": "099",
+    "level": 10,
+    "category": "judgment",
+    "id": "099-judgment-knowledge-transfer-failure",
+    "name": "Knowledge transfer failure",
+    "status": "planned"
+  },
+  {
+    "number": "100",
+    "level": 10,
+    "category": "judgment",
+    "id": "100-judgment-unfamiliar-problem-solving",
+    "name": "Unfamiliar problem solving",
+    "status": "planned"
+  }
+]

@@ -137,6 +137,8 @@ func runScenarioWithOptions(args []string) error {
 		return fmt.Errorf("scenario %q has no verification handler", id)
 	}
 
+	id = registered.Manifest.ID
+
 	root := projectRoot()
 	started := time.Now().UTC()
 	artifactName := fmt.Sprintf("%s-%s-seed-%d", started.Format("20060102T150405.000000000Z"), id, seed)

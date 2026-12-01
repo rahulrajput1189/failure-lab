@@ -1,0 +1,8 @@
+schemaVersion: 1
+id: 001-fundamentals-malformed-input-crash
+name: "Malformed JSON handling and service survival"
+description: "Malformed JSON handling and service survival"
+tags:
+  - fundamentals
+  - api
+  - resilience

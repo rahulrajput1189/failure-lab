@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: 007-fundamentals-dependency-failure-crash
+name: "Downstream dependency failure isolation"
+description: "Downstream dependency failure isolation"
+tags:
+  - fundamentals
+  - resilience

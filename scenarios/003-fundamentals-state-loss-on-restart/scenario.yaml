@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: 003-fundamentals-state-loss-on-restart
+name: "State persistence across service restart"
+description: "State persistence across service restart"
+tags:
+  - fundamentals
+  - resilience

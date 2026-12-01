@@ -1,0 +1,8 @@
+schemaVersion: 1
+id: 008-fundamentals-non-actionable-errors
+name: "Actionable errors and request correlation"
+description: "Actionable errors and request correlation"
+tags:
+  - fundamentals
+  - api
+  - resilience

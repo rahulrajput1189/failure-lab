@@ -58,6 +58,12 @@ func main() {
 	case "reset":
 		reset()
 
+	case "catalog":
+		if err := runScenarioCatalog(args); err != nil {
+			fmt.Fprintf(os.Stderr, "catalog failed: %v\n", err)
+			os.Exit(1)
+		}
+
 	case "scenarios":
 		if len(args) != 0 {
 			fmt.Println("usage: lab scenarios")
@@ -263,6 +269,7 @@ Commands:
   status                          Show container status
   logs                            Follow container logs
   reset                           Reset disposable application state
+  catalog [category]              List the complete scenario catalog
   scenarios                       List available failure scenarios
   verify <scenario>               Verify a scenario
   reproduce <scenario>            Reproduce a failure scenario

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: 006-fundamentals-unbounded-request-duration
+name: "Missing downstream request deadline"
+description: "Missing downstream request deadline"
+tags:
+  - fundamentals
+  - resilience

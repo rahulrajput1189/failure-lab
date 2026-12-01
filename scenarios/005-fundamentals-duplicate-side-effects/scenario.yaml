@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: 005-fundamentals-duplicate-side-effects
+name: "Duplicate order creation side effects"
+description: "Duplicate order creation side effects"
+tags:
+  - fundamentals
+  - resilience

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: 004-fundamentals-concurrency-race-condition
+name: "Concurrent inventory reservations"
+description: "Concurrent inventory reservations"
+tags:
+  - fundamentals
+  - resilience

@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: 009-fundamentals-unreproducible-failures
+name: "Seeded workload reproducibility"
+description: "Seeded workload reproducibility"
+tags:
+  - fundamentals
+  - resilience

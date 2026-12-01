@@ -1,0 +1,7 @@
+schemaVersion: 1
+id: 010-fundamentals-broken-deployment
+name: "Invalid deployment and recovery"
+description: "Invalid deployment and recovery"
+tags:
+  - fundamentals
+  - resilience
