@@ -1,0 +1,34 @@
+{
+  "experiment": "Isolated HTTP allocation benchmark",
+  "platform": "darwin/arm64 Apple M2",
+  "measurements": [
+    {
+      "payload_bytes": 1024,
+      "unsafe_ns_op": 3604,
+      "safe_ns_op": 4387,
+      "unsafe_bytes_op": 9807,
+      "safe_bytes_op": 11037
+    },
+    {
+      "payload_bytes": 65536,
+      "unsafe_ns_op": 121426,
+      "safe_ns_op": 6018,
+      "unsafe_bytes_op": 268043,
+      "safe_bytes_op": 23298
+    },
+    {
+      "payload_bytes": 1048576,
+      "unsafe_ns_op": 1909148,
+      "safe_ns_op": 6254,
+      "unsafe_bytes_op": 4201625,
+      "safe_bytes_op": 23306
+    }
+  ],
+  "profile": {
+    "type": "alloc_space",
+    "total_mb": 519.03,
+    "dominant_function": "encoding/json/jsontext.(*decoderState).fetch",
+    "allocation_percent": 98.49
+  },
+  "application_fix_verified": false
+}
