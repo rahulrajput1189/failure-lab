@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -90,6 +91,10 @@ func fundamentalEvidencePath(number string) string {
 }
 
 func reproduceFundamental(number string) error {
+	if number == "001" {
+		return runScenario001("reproduce")
+	}
+
 	evidence := fundamentalEvidence{
 		Number: number,
 		Seed:   activeScenarioSeed,
@@ -202,6 +207,10 @@ func reproduceFundamental(number string) error {
 }
 
 func verifyFundamental(number string) error {
+	if number == "001" {
+		return runScenario001("verify")
+	}
+
 	data, err := os.ReadFile(
 		fundamentalEvidencePath(number),
 	)
@@ -328,4 +337,25 @@ func init() {
 			return verifyFundamental("008")
 		},
 	}
+}
+
+func runScenario001(action string) error {
+	directory := filepath.Dir(fundamentalEvidencePath("001"))
+
+	cmd := exec.Command(
+		"python3",
+		filepath.Join(projectRoot(), "scripts", "scenario_001.py"),
+		action,
+		directory,
+	)
+
+	cmd.Env = append(
+		os.Environ(),
+		fmt.Sprintf("FAILURELAB_SEED=%d", activeScenarioSeed),
+	)
+
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+
+	return cmd.Run()
 }

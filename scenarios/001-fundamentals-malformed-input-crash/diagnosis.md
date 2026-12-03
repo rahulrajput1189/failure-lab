@@ -1,60 +1,154 @@
-# Diagnosis: 001 Fundamentals Malformed Input Crash
+# Professional diagnosis — Scenario 001
 
-## 1. Detect the problem
+## 1. Detect the symptom
 
-HTTP 500 responses, connection resets, panic logs or unhealthy services following invalid requests.
+Customer receives:
 
-## 2. Collect evidence
-
-Run from the project root.
-
-```bash
-curl -i http://localhost:8081/health
-
-curl -i -X POST http://localhost:8080/orders   -H 'Content-Type: application/json'   --data-binary '{'
-
-curl -i http://localhost:8081/health
-
-./bin/lab metrics
+```text
+HTTP/1.1 502 Bad Gateway
+orders service unavailable
 ```
 
-## 3. Interpret the evidence
+Do not conclude that Orders has crashed merely
+because Gateway returned HTTP 502.
 
-- HTTP 400 indicates that the tested invalid input was rejected.
-- HTTP 500 suggests an unexpected server-side failure.
-- A connection reset requires investigation of the server and network.
-- Compare health before and after the malformed request.
-- A healthy service alone does not prove that every request was handled correctly.
+## 2. Measure the failure
 
-## 4. Investigate the root cause
+For a running manual reproduction, inspect Gateway:
 
-Inspect the Orders HTTP handler and its JSON decoding logic.
-Determine whether invalid input reaches business logic.
+```bash
+curl -sS http://localhost:18080/metrics |
+  grep '^http_server_requests_total{'
+```
 
-Search for decoder errors, panic recovery and validation:
+Observed during the manual investigation:
 
-    grep -RInE 'NewDecoder|Decode\(|recover\(' services/orders
+```text
+http_server_requests_total{method="POST",route="/orders",service="gateway",status="502"} 1
+```
 
-Correlate any unexpected response with application logs.
-Do not assume that every HTTP 500 is caused by malformed input.
+This establishes a measurable request failure.
 
-## 5. Confirm the diagnosis
+The automated runner captures equivalent metrics
+from its dynamically allocated ports.
 
-Record:
+## 3. Isolate the affected component
 
-- Expected behaviour.
-- Actual behaviour.
-- Affected component.
-- Relevant measurements.
-- Supporting logs, traces or database evidence.
-- Alternative explanations considered.
-- Confirmed root cause, or remaining uncertainty.
+```bash
+curl -i http://localhost:18081/health
+```
 
-## Previously observed evidence
+Observed HTTP 200.
 
-Five malformed payloads returned HTTP 400; Orders remained healthy.
+The service remains reachable. This does not prove
+that its business endpoints work correctly.
 
-## Important distinction
+Inspect Gateway logs:
 
-A symptom is not automatically a root cause.
-Do not declare a diagnosis confirmed without supporting evidence.
+```bash
+tail -25 .local/scenario-001/gateway.log
+```
+
+Observed:
+
+- Message: proxy request failed
+- Target service: orders
+- Error: EOF
+- Method: POST
+- Path: /orders
+
+The Gateway did not receive a complete downstream
+HTTP response.
+
+## 4. Correlate the request
+
+Manual investigation request ID:
+
+```text
+ad1ece10-b5d1-4797-b317-3ffb576981ba
+```
+
+The same ID appeared in Gateway and Orders logs.
+
+For an automated run:
+
+```bash
+ARTIFACT=$(ls -td .local/runs/*-001-fundamentals-* | head -1)
+
+grep 'proxy request failed' "$ARTIFACT/gateway.log"
+grep 'panic serving' "$ARTIFACT/orders-broken.log"
+cat "$ARTIFACT/diagnostic-evidence.json"
+```
+
+Use the requestId from diagnostic-evidence.json
+to correlate both services.
+
+## 5. Identify the root cause
+
+Observed Orders stack trace:
+
+```text
+http: panic serving ... unexpected EOF
+
+main.createOrder(...)
+    services/orders/main.go:105
+```
+
+Inspect the corresponding application code:
+
+```bash
+nl -ba services/orders/main.go | sed -n '97,125p'
+```
+
+The injected implementation calls panic(err)
+when JSON decoding fails.
+
+The original implementation handles the error
+and returns HTTP 400.
+
+Go's HTTP server recovers the handler panic and
+closes the affected connection.
+
+Gateway receives EOF and returns HTTP 502.
+
+## 6. Investigate distributed traces
+
+```bash
+./bin/lab traces
+```
+
+The manual investigation showed POST /orders
+traces involving Gateway and Orders.
+
+Inspect the relevant trace in Jaeger:
+
+http://localhost:16686
+
+Use timestamps, span attributes and request
+correlation where available.
+
+The trace listing alone does not establish the
+HTTP status or exact root cause.
+
+Automated trace capture is not implemented
+by this scenario runner.
+
+## 7. Confirm the diagnosis
+
+Evidence required:
+
+- Malformed input causes HTTP 502.
+- Gateway records a downstream EOF.
+- Orders records a panic for the correlated request.
+- Stack trace identifies createOrder.
+- Orders remains operational.
+- Restoring controlled error handling removes
+  the reproduced failure.
+
+All these checks passed in the automated run.
+
+## Professional lesson
+
+Health checks describe limited aspects of service
+health. Business endpoint metrics, correlated logs
+and stack traces are essential for diagnosis.

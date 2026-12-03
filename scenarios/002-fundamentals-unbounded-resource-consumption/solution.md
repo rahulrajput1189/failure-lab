@@ -39,21 +39,3 @@ Resource limit not demonstrated; resource measurements and fix pending.
 - Original failure remains reproducible in a controlled environment.
 
 A proposed solution is not a verified solution.
-
-
-## Verified isolated experiment
-
-Run:
-
-```bash
-go test -v ./experiments/httpboundary
-go test -run '^$' -bench BenchmarkRequestBody -benchmem ./experiments/httpboundary
-```
-
-Measured results are recorded in diagnostic-evidence.json.
-
-The isolated implementation has been verified.
-Integration into the actual Orders service remains pending.
-
-Allocation measurements do not establish peak RSS
-or prove a memory leak.

@@ -1,39 +1,73 @@
-# 001 Fundamentals Malformed Input Crash
+# Scenario 001 — Malformed input handler panic
 
 ## Real-world problem
 
-Malformed requests can crash a service or produce unexpected server errors.
+A customer submits malformed JSON to an API.
 
-## Observable symptoms
+Instead of receiving a controlled client error, the
+customer receives HTTP 502 Bad Gateway.
 
-HTTP 500 responses, connection resets, panic logs or unhealthy services following invalid requests.
+The Orders health endpoint continues returning HTTP 200.
 
-## Reproduce
+This scenario teaches how to investigate a failing
+business endpoint even when the service appears healthy.
 
-From the FailureLab project root, with required services running:
+## Prerequisites
+
+- FailureLab infrastructure running
+- PostgreSQL available with the existing schema
+- Go and Python 3 available
+- Lab CLI built
+
+## Reproduce the complete scenario
 
 ```bash
+make build
 ./bin/lab run 001 --seed 44
 ```
 
-The run prints its artifact directory.
-Inspect observations.json, finding.json and result.json there.
+The runner builds the actual Orders service with a
+temporary Go overlay that replaces controlled JSON
+error handling with a panic.
 
-A passed experiment means its verification logic completed.
-It does not necessarily mean the application is correct.
+It starts isolated Gateway and Orders processes on
+available ports. It does not modify the original
+application source or reset the database.
 
-## Previously observed baseline
+The runner establishes a baseline, reproduces the
+failure, captures evidence, restores the correct
+implementation and verifies recovery.
 
-Five malformed payloads returned HTTP 400; Orders remained healthy.
+Temporary processes are stopped after execution.
 
-## Current engineering status
+## Inspect the latest evidence
 
-Protection observed for tested inputs; broader validation pending.
+```bash
+ARTIFACT=$(ls -td .local/runs/*-001-fundamentals-* | head -1)
 
-## Learning sequence
+cat "$ARTIFACT/result.json"
+cat "$ARTIFACT/diagnostic-evidence.json"
+cat "$ARTIFACT/finding.json"
+```
 
-1. Reproduce the behaviour.
-2. Follow [diagnosis.md](diagnosis.md).
-3. Establish the root cause using evidence.
-4. Follow [solution.md](solution.md).
-5. Compare before-and-after measurements.
+## Actual verified outcome
+
+| Signal | Broken | Corrected |
+|---|---|---|
+| Malformed request | HTTP 502 | HTTP 400 |
+| Orders health | HTTP 200 | HTTP 200 |
+| Handler panic | Present | Absent in captured logs |
+| Gateway EOF | Present | No additional 502 |
+| Repeated requests | Failure reproduced | 6/6 controlled rejections |
+
+The request handler failed, not the entire process.
+
+## Investigation and correction
+
+- [Professional diagnosis](diagnosis.md)
+- [Correction and verification](solution.md)
+
+## Learning objective
+
+Detect, measure, isolate, investigate, prove, fix
+and verify a real failure in the actual application.

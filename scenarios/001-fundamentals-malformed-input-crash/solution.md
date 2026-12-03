@@ -1,60 +1,111 @@
-# Solution: 001 Fundamentals Malformed Input Crash
+# Correction and verification — Scenario 001
 
-## Recommended engineering approach
+## Root cause
 
-Validate request bodies before executing business logic.
-Reject malformed JSON, invalid field types, missing required fields
-and unexpected trailing JSON. Return an appropriate client error.
+An expected JSON decoding error was converted
+into an uncontrolled request-handler panic.
 
-Use panic recovery as a final containment mechanism, not as
-a substitute for input validation.
+## Broken implementation
 
-## Why this solution is needed
+```go
+if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+    panic(err)
+}
+```
 
-Malformed requests can crash a service or produce unexpected server errors.
+## Correct implementation
 
-## Verification procedure
+```go
+if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+    http.Error(w, "invalid JSON", http.StatusBadRequest)
+    return
+}
+```
 
-Send malformed, empty, truncated and incorrectly typed payloads.
-Verify HTTP 400, service survival and absence of unintended writes.
-Also verify that valid requests continue to work.
+Malformed client input is an expected error.
+Return a controlled response and stop processing.
 
-## Before
+## Apply the correction
 
-Five malformed payloads returned HTTP 400; Orders remained healthy.
+The automated scenario restores the binary built
+from the original, correctly implemented Orders
+source.
 
-## After
+Gateway remains running, preserving its counters.
 
-Not independently measured in this documentation step.
+## Repeat the failing request
 
-## Status
+For a running manual reproduction:
 
-Protection observed for tested inputs; broader validation pending.
+```bash
+curl -i --max-time 10 \
+  -X POST http://localhost:18080/orders \
+  -H 'Content-Type: application/json' \
+  --data-binary '{"user_id":'
+```
+
+Expected HTTP 400 with body invalid JSON.
+
+## Actual manual verification
+
+| Metric | Before correction | After correction |
+|---|---:|---:|
+| Gateway HTTP 502 counter | 1 | 1 |
+| Gateway HTTP 400 counter | 0 | 6 |
+| Additional HTTP 502 | - | 0 |
+| Orders health | 200 | 200 |
+
+Six malformed requests were correctly rejected.
+
+No panic appeared in the captured corrected logs.
+
+## Regression verification
+
+```bash
+go test -count=1 -v ./services/orders \
+  -run '^TestCreateOrder(InvalidJSON|Success)$'
+```
+
+Both tests passed during the manual investigation.
+
+The automated runner also executes these tests.
+
+## Automated evidence
+
+```bash
+./bin/lab run 001 --seed 44
+
+ARTIFACT=$(ls -td .local/runs/*-001-fundamentals-* | head -1)
+
+cat "$ARTIFACT/diagnostic-evidence.json"
+cat "$ARTIFACT/finding.json"
+```
+
+Inspect:
+
+- metrics-baseline.txt
+- metrics-broken.txt
+- metrics-fixed.txt
+- gateway.log
+- orders-broken.log
+- orders-fixed.log
 
 ## Completion criteria
 
-- Root cause supported by evidence.
-- Fix implemented or existing protection demonstrated.
-- Relevant verification executed.
-- Before-and-after evidence recorded where applicable.
-- Original failure remains reproducible in a controlled environment.
+- Actual failure reproduced.
+- Root cause demonstrated with correlated evidence.
+- Correct implementation restored.
+- Six repeated malformed requests return HTTP 400.
+- Gateway 502 counter does not increase.
+- Orders health remains HTTP 200.
+- No handler panic in corrected logs.
+- Malformed-input regression test passes.
+- Normal order creation test passes.
 
-A proposed solution is not a verified solution.
+## Scope
 
+This scenario proves malformed JSON error handling.
 
-## Verified isolated experiment
-
-Run:
-
-```bash
-go test -v ./experiments/httpboundary
-go test -run '^$' -bench BenchmarkRequestBody -benchmem ./experiments/httpboundary
-```
-
-Measured results are recorded in diagnostic-evidence.json.
-
-The isolated implementation has been verified.
-Integration into the actual Orders service remains pending.
-
-Allocation measurements do not establish peak RSS
-or prove a memory leak.
+It does not prove request-size limits, protection
+against all possible invalid inputs or universal
+panic recovery. Those are separate concerns.

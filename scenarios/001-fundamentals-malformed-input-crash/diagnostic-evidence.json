@@ -1,9 +1,0 @@
-{
-  "experiment": "Isolated HTTP boundary comparison",
-  "test_cases": 8,
-  "passed": 8,
-  "unsafe_accepted_invalid_cases": 5,
-  "safe_rejected_invalid_cases": 7,
-  "valid_request_preserved": true,
-  "application_fix_verified": false
-}
