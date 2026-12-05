@@ -1,0 +1,17 @@
+services:
+  grafana:
+    image: grafana/grafana:11.6.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./datasource.yml:/etc/grafana/provisioning/datasources/failurelab.yml:ro
+      - ./dashboard-provider.yml:/etc/grafana/provisioning/dashboards/failurelab.yml:ro
+      - ./dashboard.json:/var/lib/grafana/dashboards/failurelab.json:ro
+      - grafana_data:/var/lib/grafana
+volumes:
+  grafana_data:
