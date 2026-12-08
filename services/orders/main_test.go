@@ -356,3 +356,32 @@ func TestMain(m *testing.M) {
 	}
 	os.Exit(code)
 }
+
+func TestCreateOrderOversizedBody(t *testing.T) {
+	body := `{"user_id":"` + strings.Repeat("x", 8192)
+
+	req := httptest.NewRequest(
+		http.MethodPost,
+		"/orders",
+		strings.NewReader(body),
+	)
+
+	recorder := httptest.NewRecorder()
+
+	createOrder(recorder, req, nil)
+
+	if recorder.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf(
+			"expected HTTP 413, got %d",
+			recorder.Code,
+		)
+	}
+
+	if strings.TrimSpace(recorder.Body.String()) !=
+		"request body too large" {
+		t.Fatalf(
+			"unexpected response: %s",
+			recorder.Body.String(),
+		)
+	}
+}

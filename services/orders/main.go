@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/http/pprof"
 	"os"
 	"strconv"
 	"strings"
@@ -101,7 +102,22 @@ func createOrder(
 ) {
 	var req CreateOrderRequest
 
+	const maxBodySize = 4 * 1024 // 4 KiB
+
+	r.Body = http.MaxBytesReader(w, r.Body, maxBodySize)
+
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		var maxBytesErr *http.MaxBytesError
+
+		if errors.As(err, &maxBytesErr) {
+			http.Error(
+				w,
+				"request body too large",
+				http.StatusRequestEntityTooLarge,
+			)
+			return
+		}
+
 		http.Error(w, "invalid JSON", http.StatusBadRequest)
 		return
 	}
@@ -333,6 +349,33 @@ func main() {
 
 	slog.Info("orders service listening",
 		"service", "orders",
+		"port", config.HTTPPort,
+	)
+
+	if os.Getenv("FAILURELAB_PPROF") == "1" {
+		debugMux := http.NewServeMux()
+
+		debugMux.HandleFunc("/debug/pprof/", pprof.Index)
+		debugMux.HandleFunc("/debug/pprof/cmdline", pprof.Cmdline)
+		debugMux.HandleFunc("/debug/pprof/profile", pprof.Profile)
+		debugMux.HandleFunc("/debug/pprof/symbol", pprof.Symbol)
+		debugMux.HandleFunc("/debug/pprof/trace", pprof.Trace)
+
+		go func() {
+			slog.Info("starting pprof server",
+				"address", "127.0.0.1:6061",
+			)
+
+			if err := http.ListenAndServe(
+				"127.0.0.1:6061",
+				debugMux,
+			); err != nil {
+				slog.Error("pprof server failed", "error", err)
+			}
+		}()
+	}
+
+	slog.Info("starting orders server",
 		"port", config.HTTPPort,
 	)
 

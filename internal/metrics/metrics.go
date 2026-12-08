@@ -20,6 +20,13 @@ type Metrics struct {
 func New(service string) *Metrics {
 	registry := prometheus.NewRegistry()
 
+	registry.MustRegister(
+		prometheus.NewGoCollector(),
+		prometheus.NewProcessCollector(
+			prometheus.ProcessCollectorOpts{},
+		),
+	)
+
 	requestsTotal := prometheus.NewCounterVec(
 		prometheus.CounterOpts{
 			Name: "http_server_requests_total",
